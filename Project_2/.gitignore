@@ -1,0 +1,8 @@
+# Ignore all the build directories
+
+**/build/
+progDelay
+jobCommander
+jobExecutorServer
+
+vgcore.*

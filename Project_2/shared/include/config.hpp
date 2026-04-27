@@ -1,0 +1,12 @@
+#pragma once
+
+
+#define DEFAULT_CONCURRENT_RUNNING_JOBS 1
+
+// Logger
+#define CLIENT_LOGGER_LEVEL INFO
+#define SERVER_LOGGER_LEVEL INFO
+
+#define LOGGER_USE_STDOUT true
+#define LOGGER_USE_PREFIX true
+#define LOGGER_USE_COLOR true
