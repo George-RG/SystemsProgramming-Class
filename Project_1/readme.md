@@ -2,11 +2,11 @@
 
 ## Summary
 
-This project consists of two programms, the **jobCommander** and the **jobExecutorServer**. The main consept of the project was that many clients (jobCommanders) will communicate with the server (jobExecutorServer) in order to **execute jobs** on the system the server is running on. Along with the issuing of the jobs the server would also provide **monitoring functionality** as well as the ability to **stop the execution** of a job. Lastly, the server would also provide the ability to **set the concurrency** of the jobs that are running and backlog the jobs that are waiting to be executed in a queue.
+This project consists of two programs, the **jobCommander** and the **jobExecutorServer**. The main concept of the project was that many clients (jobCommanders) will communicate with the server (jobExecutorServer) in order to **execute jobs** on the system the server is running on. Along with the issuing of the jobs, the server would also provide **monitoring functionality** as well as the ability to **stop the execution** of a job. Lastly, the server would also provide the ability to **set the concurrency** of the jobs that are running and backlog the jobs that are waiting to be executed in a queue.
 
 ## Compilation
 
-The program comes with a Makefile that facilitates the compilation of the project. To compile the project you have to execute the following commands in the root directory of the project:
+The program comes with a Makefile that facilitates the compilation of the project. To compile the project, you have to execute the following commands in the root directory of the project:
 
 ```text
 make: This command will compile the project and create the jobCommander, jobExecutor and progDelay executables.
@@ -29,7 +29,7 @@ Commands:
    exit                 Terminate the jobExecutorServer
 ```
 
-You can run the the command `./jobCommander help [command]` to see the usage of the commands in more detail.
+You can run the command `./jobCommander help [command]` to see the usage of the commands in more detail.
 
 ## Examples
 
@@ -77,13 +77,13 @@ The program provides some configuration options that can be found in the `share/
 
 ## Communication between the programs
 
-The programs communicate through multiple channels to achieve synchronization and seperation of the multiple clients that are connected to the server.
+The programs communicate through multiple channels to achieve synchronisation and separation of the multiple clients that are connected to the server.
 
 ### SIGIO signal
 
-The jobExecutorServer sends a SIGIO signal to its parent process (jobCommander) in the initialization phase. This is done to inform the jobCommander that the server is ready to accept connections. The jobCommander then proceeds with sending commands to the server.
+The jobExecutorServer sends a SIGIO signal to its parent process (jobCommander) in the initialisation phase. This is done to inform the jobCommander that the server is ready to accept connections. The jobCommander then proceeds with sending commands to the server.
 
-> **Note** We can bypass this initialization step by running the jobServerExecutor with the argument ``tty`` which will make the server run in the foreground mode (not started by the jobCommander).
+> **Note** We can bypass this initialisation step by running the jobServerExecutor with the argument ``tty``, which will make the server run in the foreground mode (not started by the jobCommander).
 
 ### Existance File
 
@@ -99,24 +99,24 @@ Along with the SIGUSR1 signal, the jobCommander must also write its **pid** to a
 
 ### Private Named Pipes
 
-Each jobCommander creates two named pipes, one for reading and one for writing. The names of the pipes are of the form PIPE_NAME1.pid, PIPE_NAME2.pid, where pid is the pid of the jobCommander. Then the jobCommander can communicate with the jobExecutorServer through these pipes. Theese pipes are used for the majority of the communication between the jobCommander and the jobExecutorServer.
+Each jobCommander creates two named pipes, one for reading and one for writing. The names of the pipes are of the form PIPE_NAME1.pid, PIPE_NAME2.pid, where pid is the pid of the jobCommander. Then the jobCommander can communicate with the jobExecutorServer through these pipes. These pipes are used for the majority of the communication between the jobCommander and the jobExecutorServer.
 
 ## Implementation Details
 
 Here are some of the most important implementation details of the project that are worth mentioning:
 
 - **Communitcation Protocol**
-  All comunication over the private named pipes follow the following protocol:
+  All communication over the private named pipes follows the following protocol:
   - The first four bytes of the message are the length of the message.
   - Next, the message is sent.
 
   This is only done for the private pipes because all the other communication is done with fixed length messages. (e.g. integers)
 
 - **Queues**
-  The project uses three queues to manage the jobs that are running, the jobs that are waiting to be executed and the signals that are received from the jobCommanders. The queues are implemented as linked lists and are not thread safe so the server cannot be convered to a multithreaded server.
+  The project uses three queues to manage the jobs that are running, the jobs that are waiting to be executed and the signals that are received from the jobCommanders. The queues are implemented as linked lists and are not thread safe so the server cannot be converted to a multithreaded server.
 
 - **Command Line Arguments**
-  The command line arguments must be passed from the jobCommander to the jobExecutorServer. To avoid sending multiple messages for each argument, the jobCommander sends the arguments as a single string. The jobExecutorServer then parses the string to get the arguments. The concatanation of the arguments is done with the ASCII character 6 [(ACK)](https://www.ascii-code.com/character/%E2%90%86) to avoid splitting arguments that are ment to be one.
+  The command line arguments must be passed from the jobCommander to the jobExecutorServer. To avoid sending multiple messages for each argument, the jobCommander sends the arguments as a single string. The jobExecutorServer then parses the string to get the arguments. The concatenation of the arguments is done with the ASCII character 6 [(ACK)](https://www.ascii-code.com/character/%E2%90%86) to avoid splitting arguments that are ment to be one.
 
 - **Changing the PATH**
   The jobExecutorServer changes the PATH environment variable to also include the current directory. This is done to ensure that the jobExecutorServer can execute programs that are in the current directory (e.g. progDelay).
